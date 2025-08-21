@@ -159,7 +159,7 @@ class NotificationService {
   static Future init() async {
     await _initializeSettings();
     await _requestPermissions();
-    await requestExactAlarmPermission();
+    //await requestExactAlarmPermission();
   }
 
   static Future<void> _requestPermissions() async {

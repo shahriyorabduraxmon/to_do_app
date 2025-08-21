@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:to_do_app/assets/app_colors.dart';
 import 'package:to_do_app/core/constants/constants.dart';
 import 'package:to_do_app/core/extension/date_extension.dart';
 import 'package:to_do_app/core/extension/size_extension.dart';
+import 'package:to_do_app/core/services/database/database_service.dart';
 import 'package:to_do_app/core/services/database/model/task_model.dart';
+import 'package:to_do_app/core/services/notification/notification_service.dart';
+import 'package:to_do_app/features/main/presentation/controller/bloc/main_bloc.dart';
 import 'package:to_do_app/features/tasks/presentation/controller/tasks_controller.dart';
 import 'package:to_do_app/features/tasks/presentation/widgets/ready_task_dialog.dart';
 
@@ -11,6 +15,7 @@ class TasksItem extends StatelessWidget {
   const TasksItem({super.key, required this.task, required this.controller});
 
   final TaskModel task;
+
   final TasksController controller;
 
   @override
@@ -25,7 +30,14 @@ class TasksItem extends StatelessWidget {
             },
           ).then((value) async {
             if(value is  bool && value){
-              controller.onDone(context, task: task);
+              final updatedTask = task.copyWith(status: TaskStatus.DONE);
+              await DatabaseService.updateTask(updatedTask);
+              context.read<MainBloc>().add(GetTasksEvent());
+              NotificationService.showInstantNotification(
+                id: task.hashCode,
+                title: task.title,
+                body: "Task muvaffaqiyatli bajarildi!",
+              );
             }
           });
         }
